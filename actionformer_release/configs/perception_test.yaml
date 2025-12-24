@@ -1,0 +1,80 @@
+dataset_name: perception_test
+train_split: ["training"]
+val_split: ["validation"]
+devices: [0] # GPU device IDs
+dataset: {
+    json_file: ./dataset/raw/challenge_action_localisation_train.json,
+    feat_folder: ./dataset/raw/action_localisation_train_video_features,
+    file_prefix: ~,
+    file_ext: .npy,
+    num_classes: 60,
+    input_dim: 512,
+    feat_stride: 16, # features are extracted every 16 frames (roughly 0.5 seconds at 30fps)
+    num_frames: 16, # each feature represents 16 frames worth of info
+    default_fps: 30, # assume 30 fps for the videos
+    downsample_rate: 1, # no downsampling
+    trunc_thresh: 0.5,
+    crop_ratio: [0.9, 1.0],
+    # variable length sequences, set a reasonable max that's divisible by 576
+    max_seq_len: 576,
+    force_upsampling: False, # keep variable length for now
+  }
+# validation dataset config
+val_dataset:
+  {
+    json_file: ./dataset/raw/challenge_action_localisation_valid.json,
+    feat_folder: ./dataset/raw/action_localisation_valid_video_features,
+    file_prefix: ~,
+    file_ext: .npy,
+    num_classes: 60,
+    input_dim: 512,
+    feat_stride: 16,
+    num_frames: 16,
+    default_fps: 30,
+    downsample_rate: 1,
+    trunc_thresh: 0.5,
+    crop_ratio: [0.9, 1.0],
+    max_seq_len: 576,
+    force_upsampling: False,
+  }
+model: {
+    fpn_type: identity,
+    max_buffer_len_factor: 6.0,
+    # similar to THUMOS for variable length sequences
+    n_mha_win_size: 19,
+    # model dimensions
+    n_head: 8,
+    embd_dim: 512,
+    fpn_dim: 512,
+    head_dim: 512,
+    use_abs_pe: True,
+  }
+opt: {
+    learning_rate: 0.0001,
+    epochs: 1, # start with 1 epoch for quick validation
+    weight_decay: 0.05,
+  }
+loader: {
+    batch_size: 4, # smaller batch size due to variable length sequences
+  }
+train_cfg:
+  {
+    init_loss_norm: 100,
+    clip_grad_l2norm: 1.0,
+    cls_prior_prob: 0.01,
+    center_sample: radius,
+    center_sample_radius: 1.5,
+    label_smoothing: 0.1,
+    droppath: 0.1,
+    loss_weight: 2.0,
+  }
+test_cfg:
+  {
+    voting_thresh: 0.7,
+    pre_nms_topk: 2000,
+    max_seg_num: 200,
+    min_score: 0.001,
+    multiclass_nms: True,
+    duration_thresh: 0.001,
+  }
+output_folder: ./ckpt/

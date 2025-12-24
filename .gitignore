@@ -1,0 +1,43 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual Environment
+.venv/
+venv/
+ENV/
+
+# Project Specific
+dataset/
+ckpt/
+actionformer_release/ckpt/
+actionformer_release/libs/utils/build/
+actionformer_release/libs/utils/nms_1d_cpu.egg-info/
+actionformer_release/libs/utils/*.so
+evaluation/libs/
+evaluation/eval_log.txt
+
+# Logs and temporary files
+*.log
+.DS_Store
+.antigravity/
+.gemini/

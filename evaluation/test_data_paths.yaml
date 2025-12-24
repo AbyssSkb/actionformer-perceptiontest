@@ -1,0 +1,13 @@
+dataset_name: perception_test
+train_split: ["training"]
+val_split: ["validation"]
+dataset:
+  {
+    json_file: ./dataset/raw/challenge_action_localisation_valid.json,
+    feat_folder: ./dataset/raw/action_localisation_valid_video_features,
+    audio_feat_folder: ./dataset/raw/sound_localisation_valid_audio_features,
+    file_prefix: ~,
+    file_ext: .npy,
+    num_classes: 60,
+    default_fps: 15,
+  }
