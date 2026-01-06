@@ -68,16 +68,29 @@ $PYTHON_CMD -c "import torch; import yaml; import pandas; print('✅ Core depend
 echo "🛠️ [Step 2/4] Checking/Compiling NMS extension..."
 cd "${ACTIONFORMER_DIR}/libs/utils"
 
-# Check if compiled .so exists in the current directory
+# Check if compiled .so exists and is importable
+SHOULD_COMPILE=false
 if [ -z "$(ls nms_1d_cpu*.so 2>/dev/null)" ]; then
-    echo "NMS extension (.so) not found in $(pwd). Attempting to compile in-place..."
+    echo "NMS extension (.so) not found. Attempting to compile..."
+    SHOULD_COMPILE=true
+else
+    # Try to import it (must import torch first to load shared libraries)
+    if ! $PYTHON_CMD -c "import torch; import nms_1d_cpu" >/dev/null 2>&1; then
+        echo "NMS extension found but failed to import (likely environment mismatch). Recompiling..."
+        SHOULD_COMPILE=true
+        # Clean up old build and so files to ensure a fresh build
+        rm -rf build nms_1d_cpu*.so
+    else
+        echo "✅ NMS extension found and verified."
+    fi
+fi
+
+if [ "$SHOULD_COMPILE" = true ]; then
     $PYTHON_CMD setup.py build_ext --inplace || {
         echo "❌ Error: Compilation failed. NMS is required for this project."
         exit 1
     }
     echo "✅ Compilation successful."
-else
-    echo "✅ NMS extension found."
 fi
 
 # Step 3: Training
@@ -93,7 +106,7 @@ fi
 # Step 4: Inference & Evaluation
 echo "🔍 [Step 4/4] Running inference & evaluation..."
 cd "${ACTIONFORMER_DIR}"
-LATEST_CKPT=$(ls -t ./ckpt/perception_test_perception_test_full_training/epoch_*.pth.tar 2>/dev/null | head -n 1 || true)
+LATEST_CKPT=$(ls -t "${PROJECT_ROOT}/ckpt/perception_test_perception_test_full_training/"epoch_*.pth.tar 2>/dev/null | head -n 1 || true)
 
 if [ "$SKIP_INFER" = false ]; then
     if [ -n "$LATEST_CKPT" ]; then

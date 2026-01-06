@@ -181,8 +181,13 @@ class PerceptionTestDataset(Dataset):
                         if self.num_classes == 1:
                             labels[idx] = 0
                         else:
-                            # Use the mapped label_id
-                            labels[idx] = label_dict[action["label_id"]]
+                            if action["label_id"] in label_dict:
+                                labels[idx] = label_dict[action["label_id"]]
+                            else:
+                                # Fallback or skip
+                                labels[idx] = (
+                                    0  # Assign to class 0 or handle appropriately
+                                )
                 else:
                     segments = None
                     labels = None

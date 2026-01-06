@@ -19,7 +19,7 @@ wheels = [
 ]
 
 [[package]]
-name = "actionformer"
+name = "actionformer-perceptiontest"
 version = "0.1.0"
 source = { virtual = "." }
 dependencies = [
